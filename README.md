@@ -19,16 +19,19 @@ python-face-service/
 │   │   │   ├── health.py          # /health, /info routes (Milestone 6)
 │   │   │   ├── images.py          # /images/validate route (Milestone 6)
 │   │   │   ├── faces.py           # /faces/detect route (Milestone 7)
-│   │   │   └── face_verification.py # /embeddings and /verify routes (Milestone 8)
+│   │   │   ├── face_verification.py # /embeddings and /verify routes (Milestone 8)
+│   │   │   └── liveness.py          # /liveness/check and /verify/combined routes (Milestone 9)
 │   ├── core/
 │   │   ├── __init__.py
 │   │   ├── config.py              # Environment-based settings (pydantic)
-│   │   └── logging.py             # Structured logging
+│   │   ├── logging.py             # Structured logging
+│   │   └── security.py            # API key authentication (Milestone 9)
 │   ├── schemas/
 │   │   ├── __init__.py
 │   │   ├── common.py              # ErrorResponse, HealthResponse, ServiceInfoResponse, ImageValidationResponse
 │   │   ├── face.py                # Face detection request/response schemas (Milestone 7)
-│   │   └── face_verification.py   # Embedding and verification schemas (Milestone 8)
+│   │   ├── face_verification.py   # Embedding and verification schemas (Milestone 8)
+│   │   └── liveness.py            # Liveness and combined verification schemas (Milestone 9)
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── image_validation.py    # Image validation logic (Milestone 6)
@@ -36,7 +39,8 @@ python-face-service/
 │   │   ├── image_quality.py       # Image quality checks (Milestone 7)
 │   │   ├── face_preprocessing.py  # Face crop and preprocessing (Milestone 7)
 │   │   ├── face_embedding.py      # SFace embedding generation (Milestone 8)
-│   │   └── face_matching.py       # One-to-one cosine similarity matching (Milestone 8)
+│   │   ├── face_matching.py       # One-to-one cosine similarity matching (Milestone 8)
+│   │   └── liveness_detector.py   # Pluggable PAD/liveness detector (Milestone 9)
 │   └── utils/
 │       └── __init__.py
 │
@@ -51,7 +55,10 @@ python-face-service/
 │   ├── test_preprocessing.py   # Face preprocessing tests (Milestone 7)
 │   ├── test_face_embedding.py  # Embedding service unit tests (Milestone 8)
 │   ├── test_face_matching.py   # Matching service unit tests (Milestone 8)
-│   └── test_face_verification_api.py # Face verification API tests (Milestone 8)
+│   ├── test_face_verification_api.py # Face verification API tests (Milestone 8)
+│   ├── test_liveness_service.py # Liveness detector unit tests (Milestone 9)
+│   ├── test_liveness_api.py    # Liveness API tests (Milestone 9)
+│   └── test_security.py        # API key auth tests (Milestone 9)
 │
 ├── .env.example                   # Copy to .env for local development
 ├── .gitignore
@@ -99,6 +106,8 @@ python -m pytest -v
 | POST | `/api/v1/face-service/faces/detect` | Detect faces, assess quality, return structured detection info | 7 |
 | POST | `/api/v1/face-service/embeddings` | Generate an L2-normalized face embedding from an image | 8 |
 | POST | `/api/v1/face-service/verify` | Compare two embeddings (cosine similarity, match decision) | 8 |
+| POST | `/api/v1/face-service/liveness/check` | Run liveness/PAD detection on an uploaded image (requires X-API-Key) | 9 |
+| POST | `/api/v1/face-service/verify/combined` | Combined enrollment verification: detection + quality + liveness + embedding (requires X-API-Key) | 9 |
 
 ## Model Files
 
@@ -117,6 +126,16 @@ The face embedding model uses OpenCV SFace (`face_recognition_sface_2021dec.onnx
 
 See `docs/model-selection.md` for the full model selection rationale.
 
+## Liveness / PAD Model (Milestone 9)
+
+The liveness detector uses a pluggable `DemoTexturePAD` implementation:
+- Method: Texture-based heuristic (Laplacian variance + local patch contrast)
+- Status: Provisional/demo only — NOT production-grade
+- Threshold: Configurable via `LIVENESS_THRESHOLD` (default 0.5)
+- States: PASS, FAIL, RETRY, UNAVAILABLE
+
+See `docs/model-selection.md` section 10 for PAD limitations and production recommendations.
+
 ## Important Notes
 
 - Do not commit `.env`, `.venv/`, `__pycache__/`, `model_files/`, or uploaded images.
@@ -125,8 +144,11 @@ See `docs/model-selection.md` for the full model selection rationale.
 - Detection confidence is **not** identity confidence.
 - Image-quality checks do **not** prove liveness or anti-spoofing.
 - Face embeddings and one-to-one matching are implemented in Milestone 8; liveness is Milestone 9.
+- Liveness/PAD is **demo-grade only** — do not use for production attendance decisions without a validated PAD model.
 - The Python service does not connect to Neon PostgreSQL directly.
 - Python does not persist embeddings or images; Java owns template storage.
+- All Milestone 9 endpoints (`/liveness/check`, `/verify/combined`) require `X-API-Key` header for service-to-service authentication.
+- Never log raw biometric payloads, embeddings, or API keys.
 
 ## Configuration
 
@@ -138,3 +160,8 @@ See `.env.example` for all available settings including:
 - `EMBEDDING_MODEL_PATH`, `EMBEDDING_MODEL_NAME`, `EMBEDDING_DIMENSION`
 - `EMBEDDING_NORMALIZATION`, `EMBEDDING_MODEL_VERSION`, `EMBEDDING_VERSION`
 - `MATCHING_THRESHOLD`, `MATCHING_METRIC`
+- `LIVENESS_ENABLED`, `LIVENESS_MODEL_PATH`, `LIVENESS_MODEL_NAME`
+- `LIVENESS_MODEL_VERSION`, `LIVENESS_THRESHOLD`, `LIVENESS_METHOD`
+- `MAX_UPLOAD_SIZE_MB`, `MAX_VIDEO_SECONDS`, `MAX_FRAMES`
+- `PROCESSING_TIMEOUT_SECONDS`, `MAX_CONCURRENT_REQUESTS`
+- `SERVICE_API_KEY` (change the default value in production)

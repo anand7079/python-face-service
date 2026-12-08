@@ -4,6 +4,7 @@ from app.api.routes import faces as faces_routes
 from app.api.routes import face_verification as face_verification_routes
 from app.api.routes import health as health_routes
 from app.api.routes import images as images_routes
+from app.api.routes import liveness as liveness_routes
 from app.core.config import API_V1_PREFIX, settings
 from app.core.logging import configure_logging
 
@@ -44,6 +45,12 @@ app.include_router(
 
 app.include_router(
     face_verification_routes.router,
+    prefix=f"{API_V1_PREFIX}/face-service",
+    tags=["face-service"],
+)
+
+app.include_router(
+    liveness_routes.router,
     prefix=f"{API_V1_PREFIX}/face-service",
     tags=["face-service"],
 )

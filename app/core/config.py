@@ -39,6 +39,25 @@ class Settings(BaseModel):
     matching_threshold: float = Field(default=0.363)
     matching_metric: str = Field(default="cosine")
 
+    # Liveness / PAD settings
+    liveness_enabled: bool = Field(default=True)
+    liveness_model_path: str = Field(default="model_files")
+    liveness_model_name: str = Field(default="demo_texture_pad")
+    liveness_model_version: str = Field(default="1.0.0-demo")
+    liveness_threshold: float = Field(default=0.5)
+    liveness_method: str = Field(default="demo_texture_pad")
+
+    # Upload and processing limits
+    max_upload_size_mb: int = Field(default=5)
+    max_upload_size_bytes: int = Field(default=5 * 1024 * 1024)
+    max_video_seconds: int = Field(default=10)
+    max_frames: int = Field(default=30)
+    processing_timeout_seconds: int = Field(default=30)
+    max_concurrent_requests: int = Field(default=10)
+
+    # Service-to-service security
+    service_api_key: str = Field(default="dev-api-key-change-me")
+
     @field_validator("max_upload_size_mb")
     @classmethod
     def validate_max_upload_size(cls, value):
@@ -98,6 +117,24 @@ EMBEDDING_VERSION = settings.embedding_version
 
 MATCHING_THRESHOLD = settings.matching_threshold
 MATCHING_METRIC = settings.matching_metric
+
+# Liveness / PAD settings
+LIVENESS_ENABLED = settings.liveness_enabled
+LIVENESS_MODEL_PATH = settings.liveness_model_path
+LIVENESS_MODEL_NAME = settings.liveness_model_name
+LIVENESS_MODEL_VERSION = settings.liveness_model_version
+LIVENESS_THRESHOLD = settings.liveness_threshold
+LIVENESS_METHOD = settings.liveness_method
+
+# Upload and processing limits
+MAX_UPLOAD_SIZE_BYTES = settings.max_upload_size_bytes
+MAX_VIDEO_SECONDS = settings.max_video_seconds
+MAX_FRAMES = settings.max_frames
+PROCESSING_TIMEOUT_SECONDS = settings.processing_timeout_seconds
+MAX_CONCURRENT_REQUESTS = settings.max_concurrent_requests
+
+# Service-to-service security
+SERVICE_API_KEY = settings.service_api_key
 
 FACE_SERVICE_INFO = {
     "service": "mashcod-face-verification",

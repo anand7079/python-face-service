@@ -79,3 +79,38 @@
 - One-to-one verification only; no one-to-many search in Milestone 8.
 - No liveness/anti-spoofing (Milestone 9).
 - Python does not persist embeddings; Java owns template storage.
+
+## 10. Presentation Attack Detection (PAD) — Milestone 9
+
+**Selected PAD approach:** Demo texture-based PAD (`DemoTexturePAD`)  
+**Status:** Provisional/demo only — NOT production-grade  
+**Method:** Laplacian variance + local texture contrast heuristic  
+**Input:** Single BGR image (same face crop from Milestone 7)  
+**Output:** Liveness state PASS/FAIL/RETRY/UNAVAILABLE + score in [0, 1]  
+**Threshold:** Configurable via `LIVENESS_THRESHOLD` (default 0.5)
+
+### Why a demo PAD
+
+No production-grade PAD model/SDK was evaluated that met all constraints:
+- CPU-only operation
+- Python 3.14.7 compatibility on Windows
+- Installable via pip without heavy deep-learning runtimes
+- Clear commercial-use licence
+
+OpenCV contrib does not bundle a production PAD model. The `DemoTexturePAD` implementation uses image texture statistics (Laplacian variance, local patch standard deviation) as crude spoof indicators. Printed photos and screen replays may differ in high-frequency texture from live skin, but this is unreliable.
+
+### Limitations of demo PAD
+
+- Cannot reliably detect printed photos, screen replays, or video replay attacks
+- Score is a heuristic, not a calibrated probability
+- Threshold 0.5 is arbitrary and must be recalibrated with consented test data
+- Must be replaced with a validated PAD model before any real enrollment
+
+### Recommended production PAD
+
+Before production deployment, evaluate and integrate one of:
+- A dedicated anti-spoofing SDK with commercial licence (e.g., from a reputable PAD vendor)
+- An OpenCV DNN-based PAD model with published evaluation data
+- A multi-frame/video-based PAD approach with challenge-response
+
+The `LivenessDetector` class in `app/services/liveness_detector.py` is designed as a pluggable interface — swap `DemoTexturePAD` for a production implementation without changing the API.
