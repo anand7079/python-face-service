@@ -324,22 +324,97 @@ Keep the existing health response contract unless there is a documented reason t
 
 ## 12. Definition of done
 
-Milestone 6 is complete when:
+- [x] Existing local project has been reviewed and preserved.
+- [x] VS Code uses the correct `.venv` interpreter.
+- [x] Structured FastAPI application and router layout are in place.
+- [x] Environment-based configuration works.
+- [x] Health and service-info endpoints work.
+- [x] Image upload validation works without persistent biometric storage.
+- [x] File size, file type and image decoding checks are tested.
+- [x] Error responses are consistent and do not leak internals.
+- [x] Logging avoids biometric data and secrets.
+- [x] Automated tests pass (10 tests, 0 failures).
+- [x] `requirements.txt`, `.gitignore`, `.env.example` and README are updated.
+- [x] Existing `/health` endpoint remains operational.
+- [x] Handover notes are complete.
 
-- [ ] Existing local project has been reviewed and preserved.
-- [ ] VS Code uses the correct `.venv` interpreter.
-- [ ] Structured FastAPI application and router layout are in place.
-- [ ] Environment-based configuration works.
-- [ ] Health and service-info endpoints work.
-- [ ] Image upload validation works without persistent biometric storage.
-- [ ] File size, file type and image decoding checks are tested.
-- [ ] Error responses are consistent and do not leak internals.
-- [ ] Logging avoids biometric data and secrets.
-- [ ] Automated tests pass.
-- [ ] `requirements.txt`, `.gitignore`, `.env.example` and README are updated.
-- [ ] Existing `/health` endpoint remains operational.
+---
 
-## 13. Handover to Milestone 7
+## 13. Implementation Handoff Notes
+
+### Endpoints
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | `/health` | Liveness/health check |
+| GET | `/api/v1/face-service/info` | Service name and API version |
+| POST | `/api/v1/face-service/images/validate` | Validate image file format, size and decodability |
+
+### Project structure
+
+```
+python-face-service/
+├── .venv/
+├── app/
+│   ├── __init__.py
+│   ├── main.py                    # FastAPI app, router registration
+│   ├── api/
+│   │   ├── __init__.py
+│   │   └── routes/
+│   │       ├── __init__.py
+│   │       ├── health.py          # /info route
+│   │       └── images.py          # /images/validate route
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── config.py              # pydantic Settings from .env
+│   │   └── logging.py             # structured logging
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── common.py              # ErrorResponse, HealthResponse, ServiceInfoResponse, ImageValidationResponse
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── image_validation.py    # validate_image_file, cleanup_temp_file
+│   └── utils/
+│       └── __init__.py
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py                # TestClient fixture, synthetic image fixtures
+│   ├── test_health.py             # 3 tests
+│   └── test_image_validation.py   # 7 tests
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+### Configuration
+- `.env.example` committed, `.env` in `.gitignore` (not committed)
+- Settings: APP_NAME, APP_ENV, API_V1_PREFIX, MAX_UPLOAD_SIZE_MB, ALLOWED_IMAGE_FORMATS, LOG_LEVEL
+- Defaults: max upload 5 MB, allowed formats jpeg/jpg/png, log level INFO
+
+### Image validation rules
+- Accepts JPEG (.jpg/.jpeg) and PNG (.png)
+- Validates file is non-empty, within size limit, and decodable by OpenCV
+- Does not trust client MIME type; validates by file extension and actual decode
+- No persistent storage of uploaded images
+- No image bytes, face data, or biometric content in logs or responses
+
+### Error handling
+- Consistent JSON error responses via `ErrorResponse` schema
+- Error codes: EMPTY_FILE, FILE_TOO_LARGE, UNSUPPORTED_FORMAT, INVALID_IMAGE, INTERNAL_ERROR
+- No stack traces or internals exposed to clients
+
+### Test results
+- 10 tests pass (3 health + 7 image validation), 0 failures
+
+### Known limitations
+- Face detection, recognition, embeddings, enrollment, matching, liveness — not in this milestone
+- Java Spring Boot integration — not in this milestone
+- `.env` file not yet created locally (copy from `.env.example`)
+
+---
+
+## Handover to Milestone 7
 
 Milestone 7 will cover the face-detection and image-preprocessing pipeline:
 
