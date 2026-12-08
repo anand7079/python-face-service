@@ -27,6 +27,18 @@ class Settings(BaseModel):
     crop_margin: float = Field(default=0.3)
     one_face_policy: bool = Field(default=True)
 
+    # Face embedding settings
+    embedding_model_path: str = Field(default="model_files")
+    embedding_model_name: str = Field(default="face_recognition_sface_2021dec.onnx")
+    embedding_dimension: int = Field(default=128)
+    embedding_normalization: str = Field(default="l2")
+    embedding_model_version: str = Field(default="2021dec")
+    embedding_version: int = Field(default=1)
+
+    # Face matching settings
+    matching_threshold: float = Field(default=0.363)
+    matching_metric: str = Field(default="cosine")
+
     @field_validator("max_upload_size_mb")
     @classmethod
     def validate_max_upload_size(cls, value):
@@ -46,6 +58,13 @@ class Settings(BaseModel):
     def validate_crop_margin(cls, value):
         if value < 0 or value > 1:
             raise ValueError("FACE_CROP_MARGIN must be between 0 and 1")
+        return value
+
+    @field_validator("matching_threshold")
+    @classmethod
+    def validate_matching_threshold(cls, value):
+        if value < 0 or value > 1:
+            raise ValueError("MATCHING_THRESHOLD must be between 0 and 1")
         return value
 
     model_config = {"env_prefix": "", "extra": "ignore"}
@@ -69,6 +88,16 @@ BRIGHTNESS_MIN = settings.brightness_min
 BRIGHTNESS_MAX = settings.brightness_max
 CROP_MARGIN = settings.crop_margin
 ONE_FACE_POLICY = settings.one_face_policy
+
+EMBEDDING_MODEL_PATH = settings.embedding_model_path
+EMBEDDING_MODEL_NAME = settings.embedding_model_name
+EMBEDDING_DIMENSION = settings.embedding_dimension
+EMBEDDING_NORMALIZATION = settings.embedding_normalization
+EMBEDDING_MODEL_VERSION = settings.embedding_model_version
+EMBEDDING_VERSION = settings.embedding_version
+
+MATCHING_THRESHOLD = settings.matching_threshold
+MATCHING_METRIC = settings.matching_metric
 
 FACE_SERVICE_INFO = {
     "service": "mashcod-face-verification",
