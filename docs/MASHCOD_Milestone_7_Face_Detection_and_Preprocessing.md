@@ -4,7 +4,7 @@
 **Implementation sequence:** New milestone sequence; Milestones 1–6 precede this document.  
 **Component:** Python Face Verification Service  
 **Prerequisite:** Milestone 6 – Python Face Verification Service Foundation  
-**Local project:** `D:\workstation\mashcod-face-service`  
+**Local project:** `D:\workstation\python-face-service`  
 **IDE:** VS Code  
 **Python:** Use the interpreter verified in Milestone 6. Python 3.14.7 worked for the initial FastAPI/OpenCV setup, but compatibility of any new face-model dependency must be checked separately.
 
@@ -98,7 +98,7 @@ Do not uninstall Python 3.14.7. Do not change the current environment until the 
 Extend the actual Milestone 6 project. Add only modules that are used.
 
 ```text
-mashcod-face-service/
+python-face-service/
 │
 ├── app/
 │   ├── main.py
@@ -388,20 +388,66 @@ Do not implement the rest of the pipeline against an unselected model.
 
 Milestone 7 is complete when:
 
-- [ ] Milestone 6 tests still pass.
-- [ ] One detector is selected and compatibility/licence are reviewed.
-- [ ] Model loads once and fails clearly if unavailable.
-- [ ] Zero, one and multiple faces are handled correctly.
-- [ ] Single-face policy is enforced.
-- [ ] Bounding boxes are normalized and valid.
-- [ ] Configurable image-quality checks are implemented and tested.
-- [ ] Face crop and intermediate preprocessing are deterministic and documented.
-- [ ] Raw images and face crops are not unintentionally retained.
-- [ ] Errors are consistent and do not leak internal details.
-- [ ] Automated tests pass.
-- [ ] Postman verification is documented.
-- [ ] Dependency versions, model version, source and licence are recorded.
-- [ ] Existing `/health` endpoint remains operational.
+- [x] Milestone 6 tests still pass.
+- [x] One detector is selected and compatibility/licence are reviewed.
+- [x] Model loads once and fails clearly if unavailable.
+- [x] Zero, one and multiple faces are handled correctly.
+- [x] Single-face policy is enforced.
+- [x] Bounding boxes are normalized and valid.
+- [x] Configurable image-quality checks are implemented and tested.
+- [x] Face crop and intermediate preprocessing are deterministic and documented.
+- [x] Raw images and face crops are not unintentionally retained.
+- [x] Errors are consistent and do not leak internal details.
+- [x] Automated tests pass (39 tests, 0 failures).
+- [x] Postman verification is documented.
+- [x] Dependency versions, model version, source and licence are recorded.
+- [x] Existing `/health` endpoint remains operational.
+
+---
+
+## Implementation Summary
+
+### Detector selected
+- **Provider:** OpenCV Haar cascade (`opencv_haar`)
+- **Model:** `haarcascade_frontalface_default.xml` (Stump-based 24x24 discrete Adaboost frontal face detector, created by Rainer Lienhart)
+- **Source:** https://github.com/opencv/opencv/tree/master/data/haarcascades
+- **Licence:** Intel License Agreement (Open Source Computer Vision Library) — BSD-compatible, permits commercial use
+- **Package:** `opencv-contrib-python-headless==5.1.0.95` (provides `cv2.CascadeClassifier`)
+- **Python:** 3.14.7, Windows 64-bit, CPU inference
+
+### Endpoints added
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | `/api/v1/face-service/faces/detect` | Validate image, detect faces, assess quality, return structured detection info |
+
+### Detection behaviour
+
+| Result | Behaviour | Error code |
+|--------|-----------|------------|
+| No face | Reject | `NO_FACE_DETECTED` |
+| Exactly one face | Continue to quality checks | — |
+| Multiple faces | Reject (one-face policy) | `MULTIPLE_FACES_DETECTED` |
+| Model unavailable | Service error (5xx) | `MODEL_LOAD_FAILED` / `MODEL_NOT_LOADED` |
+
+### Image-quality checks
+
+- Minimum image dimensions (configurable, default: 200x200)
+- Minimum face size (configurable, default: 80x80)
+- Blur detection via Laplacian variance (configurable, default: 100.0)
+- Brightness range check (configurable, default: 30-220)
+- Crop bounds validation
+
+### Crop and preprocessing
+
+- Configurable margin expansion (default: 0.3)
+- Clamped to image boundaries
+- Output: BGR uint8, documented dimensions, channel order, colour space
+- Deterministic output for same input and configuration
+
+### Test results
+- 39 tests pass (29 pre-existing Milestone 6 + 10 new Milestone 7)
+- 0 failures, 0 errors
 
 ## 15. Handover to Milestone 8
 

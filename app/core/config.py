@@ -14,11 +14,38 @@ class Settings(BaseModel):
     allowed_image_formats: str = Field(default="jpeg,jpg,png")
     log_level: str = Field(default="INFO")
 
+    # Face detection settings
+    face_detector_provider: str = Field(default="opencv_haar")
+    face_model_name: str = Field(default="haarcascade_frontalface_default")
+    face_model_path: str = Field(default="model_files")
+    min_image_width: int = Field(default=200)
+    min_image_height: int = Field(default=200)
+    min_face_size: int = Field(default=80)
+    blur_threshold: float = Field(default=100.0)
+    brightness_min: int = Field(default=30)
+    brightness_max: int = Field(default=220)
+    crop_margin: float = Field(default=0.3)
+    one_face_policy: bool = Field(default=True)
+
     @field_validator("max_upload_size_mb")
     @classmethod
     def validate_max_upload_size(cls, value):
         if value <= 0:
             raise ValueError("MAX_UPLOAD_SIZE_MB must be positive")
+        return value
+
+    @field_validator("blur_threshold")
+    @classmethod
+    def validate_blur_threshold(cls, value):
+        if value <= 0:
+            raise ValueError("FACE_BLUR_THRESHOLD must be positive")
+        return value
+
+    @field_validator("crop_margin")
+    @classmethod
+    def validate_crop_margin(cls, value):
+        if value < 0 or value > 1:
+            raise ValueError("FACE_CROP_MARGIN must be between 0 and 1")
         return value
 
     model_config = {"env_prefix": "", "extra": "ignore"}
@@ -30,6 +57,18 @@ API_V1_PREFIX = settings.api_v1_prefix
 MAX_UPLOAD_SIZE_BYTES = settings.max_upload_size_mb * 1024 * 1024
 ALLOWED_IMAGE_FORMATS = [f.strip().lower() for f in settings.allowed_image_formats.split(",") if f.strip()]
 LOG_LEVEL = settings.log_level
+
+FACE_DETECTOR_PROVIDER = settings.face_detector_provider
+FACE_MODEL_NAME = settings.face_model_name
+FACE_MODEL_PATH = settings.face_model_path
+MIN_IMAGE_WIDTH = settings.min_image_width
+MIN_IMAGE_HEIGHT = settings.min_image_height
+MIN_FACE_SIZE = settings.min_face_size
+BLUR_THRESHOLD = settings.blur_threshold
+BRIGHTNESS_MIN = settings.brightness_min
+BRIGHTNESS_MAX = settings.brightness_max
+CROP_MARGIN = settings.crop_margin
+ONE_FACE_POLICY = settings.one_face_policy
 
 FACE_SERVICE_INFO = {
     "service": "mashcod-face-verification",

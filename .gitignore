@@ -39,3 +39,6 @@ logs/
 # Temporary uploads
 tmp/
 uploads/
+
+# Model files (do not commit)
+model_files/
