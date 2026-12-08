@@ -56,7 +56,7 @@ py -3.14 --version
 Choose a workspace location. The current project uses:
 
 ```text
-D:\workstation\mashcod-face-service
+D:\workstation\python-face-service
 ```
 
 For a new device, create the folder at the location you prefer. Example:
@@ -65,15 +65,15 @@ For a new device, create the folder at the location you prefer. Example:
 D:
 mkdir workstation
 cd workstation
-mkdir mashcod-face-service
-cd mashcod-face-service
+mkdir python-face-service
+cd python-face-service
 ```
 
 If the folder already exists, simply navigate into it:
 
 ```cmd
 D:
-cd \workstation\mashcod-face-service
+cd \workstation\python-face-service
 ```
 
 ## 4. Create and activate a virtual environment
@@ -88,7 +88,7 @@ python -m venv .venv
 After activation, the command prompt should begin with `(.venv)`, for example:
 
 ```text
-(.venv) D:\workstation\mashcod-face-service>
+(.venv) D:\workstation\python-face-service>
 ```
 
 The virtual environment keeps this project's Python packages separate from other Python projects.
@@ -128,7 +128,7 @@ These packages are used for:
 Create this structure in the project root:
 
 ```text
-mashcod-face-service/
+python-face-service/
 │
 ├── .venv/
 ├── app/
@@ -164,7 +164,7 @@ In VS Code:
 The interpreter path should be:
 
 ```text
-D:\workstation\mashcod-face-service\.venv\Scripts\python.exe
+D:\workstation\python-face-service\.venv\Scripts\python.exe
 ```
 
 If it is not listed, choose **Enter interpreter path** and browse to that file.
@@ -266,8 +266,8 @@ The `/docs` page should show the FastAPI Swagger UI with the `GET /health` endpo
 After installing Python and VS Code, the following is the condensed setup. Run each command from Command Prompt:
 
 ```cmd
-mkdir D:\workstation\mashcod-face-service
-cd /d D:\workstation\mashcod-face-service
+mkdir D:\workstation\python-face-service
+cd /d D:\workstation\python-face-service
 
 python -m venv .venv
 .venv\Scripts\activate
@@ -368,4 +368,4 @@ Not implemented yet:
 - Biometric enrollment, storage, retention and deletion workflows.
 - Production deployment.
 
-**This guide gets a new Windows device to the same working FastAPI health-check stage.** The next implementation work is to select a face model after checking its Python-version compatibility, dependencies, licence and runtime requirements.
+**This guide gets a new Windows device to the same working FastAPI health-check stage.**
