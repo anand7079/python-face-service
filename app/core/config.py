@@ -46,8 +46,9 @@ class Settings(BaseModel):
     liveness_model_path: str = Field(default="model_files")
     liveness_model_name: str = Field(default="demo_texture_pad")
     liveness_model_version: str = Field(default="1.0.0-demo")
-    # Temporary demo threshold; review blink/action-based liveness options later.
-    liveness_threshold: float = Field(default=0.1)
+    # Temporary demo bypass: keep the score for diagnostics, but do not block attendance on this unvalidated heuristic.
+    # Revisit after evaluating a real multi-frame PAD approach such as blink/action detection.
+    liveness_threshold: float = Field(default=0.0)
     liveness_method: str = Field(default="demo_texture_pad")
 
     # Upload and processing limits
