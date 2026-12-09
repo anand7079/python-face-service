@@ -36,7 +36,8 @@ class Settings(BaseModel):
     embedding_version: int = Field(default=1)
 
     # Face matching settings
-    matching_threshold: float = Field(default=0.363)
+    # Temporary demo cutoff: reject the observed impostor score 0.422; calibrate with consented samples.
+    matching_threshold: float = Field(default=0.5)
     matching_metric: str = Field(default="cosine")
 
     # Liveness / PAD settings

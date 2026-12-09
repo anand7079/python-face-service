@@ -17,7 +17,7 @@
 | Normalization | L2 |
 | Input size | 112x112 BGR uint8 |
 | Metric | Cosine similarity |
-| Matching threshold | 0.363 (provisional) |
+| Matching threshold | 0.5 (temporary demo cutoff; not calibrated) |
 | Embedding version | 1 |
 | Model version | 2021dec |
 
@@ -27,7 +27,7 @@
 - Runs on CPU via OpenCV DNN; no GPU dependency.
 - Lightweight 128-dimensional embedding suitable for CPU-only attendance service.
 - Model weights are part of the OpenCV contrib package (OpenCV licence).
-- Already verified in this environment: same-face similarity ≈1.0, different-face ≈0.31 with threshold 0.363.
+- Observed in this demo: a same-person capture scored 0.7399; a different-person capture scored 0.4224 and passed the former 0.363 cutoff. The 0.5 cutoff is provisional, not validated.
 
 ## 3. Candidates evaluated
 
@@ -63,8 +63,8 @@
 
 ## 7. Matching threshold
 
-- Configured via `MATCHING_THRESHOLD` (default 0.363).
-- Provisional — derived from SFace documentation and basic same/different-face smoke testing.
+- Configured via `MATCHING_THRESHOLD` (temporary demo default 0.5).
+- Temporary cutoff chosen to reject the observed different-person score of 0.4224 while keeping the observed same-person score of 0.7399. This is not a calibrated decision threshold.
 - Must be re-evaluated with consented, representative data before production enrollment.
 
 ## 8. Licence and provenance
@@ -75,7 +75,7 @@
 
 ## 9. Limitations
 
-- Cosine similarity threshold 0.363 is provisional.
+- Cosine similarity threshold 0.5 is a temporary demo value and must be evaluated with a representative, consented set of same-person and different-person captures.
 - One-to-one verification only; no one-to-many search in Milestone 8.
 - No liveness/anti-spoofing (Milestone 9).
 - Python does not persist embeddings; Java owns template storage.

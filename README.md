@@ -122,7 +122,7 @@ The face embedding model uses OpenCV SFace (`face_recognition_sface_2021dec.onnx
 - Not committed to Git (see `.gitignore`)
 - Embedding dimension: 128 (`float32`), L2-normalized
 - Input size: 112x112 BGR uint8
-- Matching metric: Cosine similarity (threshold 0.363, provisional)
+- Matching metric: Cosine similarity (threshold 0.5, temporary demo setting)
 
 See `docs/model-selection.md` for the full model selection rationale.
 
