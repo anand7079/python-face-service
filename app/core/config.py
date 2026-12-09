@@ -21,7 +21,8 @@ class Settings(BaseModel):
     min_image_width: int = Field(default=200)
     min_image_height: int = Field(default=200)
     min_face_size: int = Field(default=80)
-    blur_threshold: float = Field(default=70.0)
+    # Temporarily permissive demo blur gate; review after capture-quality calibration.
+    blur_threshold: float = Field(default=30.0)
     brightness_min: int = Field(default=30)
     brightness_max: int = Field(default=220)
     crop_margin: float = Field(default=0.3)
