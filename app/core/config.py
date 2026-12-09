@@ -10,7 +10,7 @@ class Settings(BaseModel):
     app_name: str = Field(default="MASHCOD Face Verification Service")
     app_env: str = Field(default="local")
     api_v1_prefix: str = Field(default="/api/v1")
-    max_upload_size_mb: int = Field(default=5)
+    max_upload_size_mb: int = Field(default=10)
     allowed_image_formats: str = Field(default="jpeg,jpg,png")
     log_level: str = Field(default="INFO")
 
@@ -21,7 +21,7 @@ class Settings(BaseModel):
     min_image_width: int = Field(default=200)
     min_image_height: int = Field(default=200)
     min_face_size: int = Field(default=80)
-    blur_threshold: float = Field(default=100.0)
+    blur_threshold: float = Field(default=70.0)
     brightness_min: int = Field(default=30)
     brightness_max: int = Field(default=220)
     crop_margin: float = Field(default=0.3)
@@ -44,12 +44,11 @@ class Settings(BaseModel):
     liveness_model_path: str = Field(default="model_files")
     liveness_model_name: str = Field(default="demo_texture_pad")
     liveness_model_version: str = Field(default="1.0.0-demo")
-    liveness_threshold: float = Field(default=0.5)
+    # Temporary demo threshold; review blink/action-based liveness options later.
+    liveness_threshold: float = Field(default=0.1)
     liveness_method: str = Field(default="demo_texture_pad")
 
     # Upload and processing limits
-    max_upload_size_mb: int = Field(default=5)
-    max_upload_size_bytes: int = Field(default=5 * 1024 * 1024)
     max_video_seconds: int = Field(default=10)
     max_frames: int = Field(default=30)
     processing_timeout_seconds: int = Field(default=30)
@@ -127,7 +126,6 @@ LIVENESS_THRESHOLD = settings.liveness_threshold
 LIVENESS_METHOD = settings.liveness_method
 
 # Upload and processing limits
-MAX_UPLOAD_SIZE_BYTES = settings.max_upload_size_bytes
 MAX_VIDEO_SECONDS = settings.max_video_seconds
 MAX_FRAMES = settings.max_frames
 PROCESSING_TIMEOUT_SECONDS = settings.processing_timeout_seconds

@@ -131,7 +131,7 @@ See `docs/model-selection.md` for the full model selection rationale.
 The liveness detector uses a pluggable `DemoTexturePAD` implementation:
 - Method: Texture-based heuristic (Laplacian variance + local patch contrast)
 - Status: Provisional/demo only — NOT production-grade
-- Threshold: Configurable via `LIVENESS_THRESHOLD` (default 0.5)
+- Threshold: Configurable via `LIVENESS_THRESHOLD` (temporary demo default 0.1; review later for blink/action-based liveness)
 - States: PASS, FAIL, RETRY, UNAVAILABLE
 
 See `docs/model-selection.md` section 10 for PAD limitations and production recommendations.

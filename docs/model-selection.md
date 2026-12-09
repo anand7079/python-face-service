@@ -87,7 +87,7 @@
 **Method:** Laplacian variance + local texture contrast heuristic  
 **Input:** Single BGR image (same face crop from Milestone 7)  
 **Output:** Liveness state PASS/FAIL/RETRY/UNAVAILABLE + score in [0, 1]  
-**Threshold:** Configurable via `LIVENESS_THRESHOLD` (default 0.5)
+**Threshold:** Configurable via `LIVENESS_THRESHOLD` (temporary demo default 0.1; review later for blink/action-based liveness)
 
 ### Why a demo PAD
 
@@ -103,7 +103,7 @@ OpenCV contrib does not bundle a production PAD model. The `DemoTexturePAD` impl
 
 - Cannot reliably detect printed photos, screen replays, or video replay attacks
 - Score is a heuristic, not a calibrated probability
-- Threshold 0.5 is arbitrary and must be recalibrated with consented test data
+- Threshold 0.1 is a temporary demo choice; review it with consented test data and evaluate blink/action-based liveness
 - Must be replaced with a validated PAD model before any real enrollment
 
 ### Recommended production PAD

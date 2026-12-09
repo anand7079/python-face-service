@@ -187,7 +187,7 @@ Proposed `.env.example`:
 APP_NAME=MASHCOD Face Verification Service
 APP_ENV=local
 API_V1_PREFIX=/api/v1
-MAX_UPLOAD_SIZE_MB=5
+MAX_UPLOAD_SIZE_MB=10
 ALLOWED_IMAGE_FORMATS=jpeg,png
 LOG_LEVEL=INFO
 ```
@@ -390,7 +390,7 @@ python-face-service/
 ### Configuration
 - `.env.example` committed, `.env` in `.gitignore` (not committed)
 - Settings: APP_NAME, APP_ENV, API_V1_PREFIX, MAX_UPLOAD_SIZE_MB, ALLOWED_IMAGE_FORMATS, LOG_LEVEL
-- Defaults: max upload 5 MB, allowed formats jpeg/jpg/png, log level INFO
+- Defaults: max upload 10 MB, allowed formats jpeg/jpg/png, log level INFO
 
 ### Image validation rules
 - Accepts JPEG (.jpg/.jpeg) and PNG (.png)
